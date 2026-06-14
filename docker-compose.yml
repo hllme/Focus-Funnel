@@ -1,0 +1,22 @@
+# Focus Funnel app container. It does NOT run its own Postgres — it joins your
+# existing `resources-net` network and talks to the running `postgres` container.
+services:
+  app:
+    build: .
+    container_name: focus-funnel
+    ports:
+      - "8080:3000"
+    environment:
+      # Inside the shared network the DB host is the container name `postgres`.
+      DATABASE_URL: ${DATABASE_URL:-postgres://admin:sacrificedson@postgres:5432/general}
+      PGSCHEMA: ${PGSCHEMA:-focus_funnel}
+      PORT: 3000
+    networks:
+      - resources-net
+    restart: unless-stopped
+
+# This network is created/owned by your existing Postgres stack, so we attach
+# to it as `external` rather than defining it here.
+networks:
+  resources-net:
+    external: true
